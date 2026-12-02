@@ -1,0 +1,819 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/head.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="天目中云">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="I&#x2F;O 的含义在 IOCP 的语境里，最常见的 I&#x2F;O 可以理解为由操作系统把数据从一个地方传到另一个地方。例如，读取文件时，数据从磁盘或系统文件缓存进入应用的内存缓冲区。网络接收时，系统把 socket 收到的数据放入应用提供的缓冲区。写入或发送时，缓冲区提供要传输的数据。 两个核心机制 用完成队列解耦 I&#x2F;O 提交与完成处理。 提交方发起异步 I&#x2F;O。操">
+<meta property="og:type" content="article">
+<meta property="og:title" content="IOCP">
+<meta property="og:url" content="http://example.com/2026/12/02/IOCP/index.html">
+<meta property="og:site_name" content="天目中云">
+<meta property="og:description" content="I&#x2F;O 的含义在 IOCP 的语境里，最常见的 I&#x2F;O 可以理解为由操作系统把数据从一个地方传到另一个地方。例如，读取文件时，数据从磁盘或系统文件缓存进入应用的内存缓冲区。网络接收时，系统把 socket 收到的数据放入应用提供的缓冲区。写入或发送时，缓冲区提供要传输的数据。 两个核心机制 用完成队列解耦 I&#x2F;O 提交与完成处理。 提交方发起异步 I&#x2F;O。操">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-02T09:54:49.000Z">
+<meta property="article:modified_time" content="2026-12-02T09:54:49.620Z">
+<meta property="article:author" content="天目中云">
+<meta property="article:tag" content="IOCP">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+    <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  
+  <title>IOCP - 天目中云</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"example.com","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":"NhgfDy2CEByjwxuxPM1Le2t6-MdYXbMMI","app_key":"nvGMdqKfKbpkVnojLSbwmasv","server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+  
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>TianMu</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/03.jpg') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="IOCP"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-02 17:54" pubdate>
+          2026年12月2日 下午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          2.4k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          20 分钟
+        
+      </span>
+    
+
+    
+    
+      
+        <span id="busuanzi_container_page_pv" style="display: none">
+          <i class="iconfont icon-eye" aria-hidden="true"></i>
+          <span id="busuanzi_value_page_pv"></span> 次
+        </span>
+        
+
+      
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">IOCP</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <h3 id="I-O-的含义"><a href="#I-O-的含义" class="headerlink" title="I&#x2F;O 的含义"></a>I&#x2F;O 的含义</h3><p>在 IOCP 的语境里，最常见的 I&#x2F;O 可以理解为由操作系统把数据从一个地方传到另一个地方。例如，读取文件时，数据从磁盘或系统文件缓存进入应用的内存缓冲区。网络接收时，系统把 socket 收到的数据放入应用提供的缓冲区。写入或发送时，缓冲区提供要传输的数据。</p>
+<h3 id="两个核心机制"><a href="#两个核心机制" class="headerlink" title="两个核心机制"></a>两个核心机制</h3><ul>
+<li><strong>用完成队列解耦 I&#x2F;O 提交与完成处理。</strong> 提交方发起异步 I&#x2F;O。操作结束后，Windows 将完成包放入队列，工作线程通过 <code>GetQueuedCompletionStatus()</code> 取出结果并继续处理。</li>
+<li><strong>由内核控制工作线程并发，减少调度交接。</strong> 例如端口并发值为 1 时，只要队列里还有完成包，正在运行的线程就能处理完一包后接着取下一包。需要唤醒线程时，Windows 按后进先出（LIFO）选最近进入等待的线程。该线程先前访问的数据可能还在 CPU 缓存里，这取决于实际的调度和缓存状态。</li>
+</ul>
+<hr>
+<h3 id="CreateIoCompletionPort"><a href="#CreateIoCompletionPort" class="headerlink" title="CreateIoCompletionPort"></a>CreateIoCompletionPort</h3><p>创建 I&#x2F;O 完成端口，或把一个支持重叠 I&#x2F;O 的句柄关联到已有端口。关联后，该句柄的异步 I&#x2F;O 完成通知就可以从这个端口取出。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-function">HANDLE <span class="hljs-title">CreateIoCompletionPort</span><span class="hljs-params">(</span></span><br><span class="hljs-params"><span class="hljs-function">    HANDLE FileHandle,                 <span class="hljs-comment">// 要关联的 I/O 句柄</span></span></span><br><span class="hljs-params"><span class="hljs-function">    HANDLE ExistingCompletionPort,     <span class="hljs-comment">// 目标完成端口</span></span></span><br><span class="hljs-params"><span class="hljs-function">    ULONG_PTR CompletionKey,           <span class="hljs-comment">// 取包时返回的句柄标识</span></span></span><br><span class="hljs-params"><span class="hljs-function">    DWORD NumberOfConcurrentThreads    <span class="hljs-comment">// 处理完成包的并发线程数上限</span></span></span><br><span class="hljs-params"><span class="hljs-function">)</span></span>;<br></code></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>可填值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>FileHandle</code></td>
+<td>支持重叠 I&#x2F;O 的已打开句柄，或 <code>INVALID_HANDLE_VALUE</code>（创建空端口）。</td>
+</tr>
+<tr>
+<td><code>ExistingCompletionPort</code></td>
+<td><code>nullptr</code>（新建端口）或已有的 <code>port</code>。</td>
+</tr>
+<tr>
+<td><code>CompletionKey</code></td>
+<td>自定编号、转为 <code>ULONG_PTR</code> 的上下文指针，或 <code>0</code>。</td>
+</tr>
+<tr>
+<td><code>NumberOfConcurrentThreads</code></td>
+<td><code>0</code>（默认取逻辑处理器数）或正整数，仅创建时生效。</td>
+</tr>
+</tbody></table>
+<p><strong>初次创建 <code>port</code></strong></p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs cpp">HANDLE port = <span class="hljs-built_in">CreateIoCompletionPort</span>(INVALID_HANDLE_VALUE, <span class="hljs-literal">nullptr</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>);<br></code></pre></td></tr></table></figure>
+
+<p>成功时保存返回的端口句柄 <code>port</code>，后续连接都可以复用它。</p>
+<p><strong>用 <code>port</code> 关联新的 <code>socketFd</code></strong></p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">constexpr</span> ULONG_PTR key = <span class="hljs-number">101</span>;<br>HANDLE result = <span class="hljs-built_in">CreateIoCompletionPort</span>(<br>    <span class="hljs-built_in">reinterpret_cast</span>&lt;HANDLE&gt;(socketFd), port, key, <span class="hljs-number">0</span>);<br></code></pre></td></tr></table></figure>
+
+<p>假设 <code>socketFd</code> 是新连接的 <code>SOCKET</code>。关联成功时 <code>result == port</code>。再接入一个连接时，传入它的 <code>socketFd</code> 和对应的 <code>key</code>，继续使用同一个 <code>port</code>。</p>
+<p>两种调用失败时都返回 <code>nullptr</code>，可立即调用 <code>GetLastError()</code> 获取原因。</p>
+<hr>
+<h3 id="OVERLAPPED"><a href="#OVERLAPPED" class="headerlink" title="OVERLAPPED"></a>OVERLAPPED</h3><p><strong>同一个线程、同一个文件句柄，可以连续提交多笔异步读取。</strong> 同步读取时，线程要等这次 <code>ReadFile</code> 返回才能发起下一次读取。用 <code>FILE_FLAG_OVERLAPPED</code> 打开文件后，<code>ReadFile</code> 可以在读取尚未完成时返回，同一个线程随即就能用这个句柄提交下一笔。</p>
+<p><strong>每笔尚未完成的异步 I&#x2F;O 都要有独立的 <code>OVERLAPPED</code><strong>。提交前将它零初始化。读取普通文件时，调用方通过其中的两个偏移字段指定</strong>这笔读取从文件的第几个字节开始</strong>。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-comment">// 按 Windows SDK 的布局简写</span><br><span class="hljs-keyword">struct</span> <span class="hljs-title class_">OVERLAPPED</span> &#123;<br>    ULONG_PTR Internal;         <span class="hljs-comment">// 输出用：系统填写，这笔 I/O 的状态</span><br>    ULONG_PTR InternalHigh;     <span class="hljs-comment">// 输出用：系统填写，成功完成时实际传输的字节数</span><br>    <span class="hljs-keyword">union</span> &#123;<br>        <span class="hljs-keyword">struct</span> &#123;<br>            DWORD Offset;       <span class="hljs-comment">// 输入用：文件起始偏移的低 32 位</span><br>            DWORD OffsetHigh;   <span class="hljs-comment">// 输入用：文件起始偏移的高 32 位</span><br>        &#125;;<br>        PVOID Pointer;          <span class="hljs-comment">// 与偏移字段共用存储，系统保留，不存业务指针</span><br>    &#125;;<br>    HANDLE hEvent;              <span class="hljs-comment">// 输入用：可选的完成通知事件，通常使用 IOCP 时留空</span><br>&#125;;<br></code></pre></td></tr></table></figure>
+
+<p><strong>两个字段拼成一个 64 位字节偏移。</strong> 计算式为 <code>(uint64_t(ov.OffsetHigh) &lt;&lt; 32) | ov.Offset</code>。例如 <code>OffsetHigh = 1</code>、<code>Offset = 4096</code>，高位贡献 <code>1 × 2³²</code> 字节，低位贡献 4096 字节，所以这笔读取从文件的 <strong>4 GiB + 4 KiB</strong> 处开始。</p>
+<p><strong>为什么异步读取要把位置放进请求里？</strong> 同步调用 <code>ReadFile(..., nullptr)</code> 时，读取从文件句柄的当前位置开始，<code>SetFilePointerEx</code> 可以移动这个位置。用 <code>FILE_FLAG_OVERLAPPED</code> 打开文件后，<code>ReadFile(..., &amp;ov)</code> 从这笔请求的 <code>Offset</code> 和 <code>OffsetHigh</code> 取起点，先调用 <code>SetFilePointerEx</code> 对这笔读取的起点没有作用。<a target="_blank" rel="noopener" href="https://learn.microsoft.com/zh-cn/windows/win32/api/fileapi/nf-fileapi-setfilepointerex#remarks">微软对文件指针与重叠 I&#x2F;O 的说明</a></p>
+<p>例如，两个线程共用一个文件句柄，A 想读 0 字节处，B 想读 4096 字节处。若都先移动共享文件指针再读，B 可能在 A 移动后、读取前改掉位置。使用重叠 I&#x2F;O 时，A 和 B 各自在自己的 <code>OVERLAPPED</code> 中填好偏移，两笔请求就可以同时在途。</p>
+<p><strong>多笔请求同时在途时，业务要求的执行顺序由程序保证。</strong> 例如，A 写入文件开头的 4 KiB，B 要读回这段新数据。即使先提交 A 再提交 B，Windows 也可能在 A 写完前执行 B。要保证 B 读到新数据，应在收到 A 的成功完成通知并确认写满 4 KiB 后，再提交 B。</p>
+<hr>
+<h3 id="GetQueuedCompletionStatus"><a href="#GetQueuedCompletionStatus" class="headerlink" title="GetQueuedCompletionStatus"></a>GetQueuedCompletionStatus</h3><p>工作线程调用此函数，从 <code>port</code> 取出一个完成包。队列为空时，线程按指定的超时时间等待。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-function">BOOL <span class="hljs-title">GetQueuedCompletionStatus</span><span class="hljs-params">(</span></span><br><span class="hljs-params"><span class="hljs-function">    HANDLE port,                <span class="hljs-comment">// 输入：完成端口</span></span></span><br><span class="hljs-params"><span class="hljs-function">    DWORD* bytes,               <span class="hljs-comment">// 输出：实际传输的字节数</span></span></span><br><span class="hljs-params"><span class="hljs-function">    ULONG_PTR* key,             <span class="hljs-comment">// 输出：关联句柄时设置的标识</span></span></span><br><span class="hljs-params"><span class="hljs-function">    OVERLAPPED** ppOverlapped,  <span class="hljs-comment">// 输出：提交这笔 I/O 时传入的 OVERLAPPED 地址</span></span></span><br><span class="hljs-params"><span class="hljs-function">    DWORD timeout               <span class="hljs-comment">// 输入：最多等待多少毫秒</span></span></span><br><span class="hljs-params"><span class="hljs-function">)</span></span>;<br></code></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>调用时怎么填</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>port</code></td>
+<td>传 <code>CreateIoCompletionPort()</code> 返回的端口句柄。</td>
+</tr>
+<tr>
+<td><code>bytes</code></td>
+<td>传 <code>DWORD</code> 变量的地址 <code>&amp;bytes</code>。例如发送成功后，用它更新本次实际发送的字节数。</td>
+</tr>
+<tr>
+<td><code>key</code></td>
+<td>传 <code>ULONG_PTR</code> 变量的地址 <code>&amp;key</code>，取回该句柄的 <code>CompletionKey</code>。</td>
+</tr>
+<tr>
+<td><code>ppOverlapped</code></td>
+<td>先声明 <code>OVERLAPPED* pOverlapped = nullptr</code>，再传 <code>&amp;pOverlapped</code>。取到 I&#x2F;O 完成包后，<code>pOverlapped</code> 指向当初提交的那个成员。</td>
+</tr>
+<tr>
+<td><code>timeout</code></td>
+<td><code>INFINITE</code> 表示一直等，<code>0</code> 表示立即返回，正整数表示最多等待的毫秒数。</td>
+</tr>
+</tbody></table>
+<p><strong>第三个参数用来认回连接。</strong> 关联 <code>socketFd</code> 时如果填自定义编号 <code>101</code>，这个连接上多次 <code>WSASend()</code> 的完成包都会返回 <code>key == 101</code>。也可以在关联时填 <code>reinterpret_cast&lt;ULONG_PTR&gt;(conn)</code>，其中 <code>conn</code> 是有效的 <code>Connection*</code>。工作线程取包后用 <code>reinterpret_cast&lt;Connection*&gt;(key)</code> 找回同一个连接对象，访问它的连接状态。应用负责让该对象存活到相关完成包处理完毕。</p>
+<p><strong>第四个参数用来认回具体请求。</strong> 同一连接上可以同时有多笔发送，它们的 <code>key</code> 相同，各自的 <code>OVERLAPPED</code> 地址不同。要让工作线程从这个地址找回业务数据，有两点要记住。</p>
+<ul>
+<li><strong>应用必须建立这笔 I&#x2F;O 的 <code>OVERLAPPED</code> 与实际缓冲区之间的对应关系。</strong> 常用做法是把 <code>OVERLAPPED</code> 和缓冲区放进同一个 <code>Request</code>，或在 <code>Request</code> 中保存缓冲区指针。提交 <code>WSASend()</code> 时，<code>WSABUF.buf</code> 指定发送数据的位置。取包时，第四个参数只写回 <code>OVERLAPPED*</code>，由应用据此找回数据。</li>
+<li><strong>采用 <code>reinterpret_cast&lt;Request*&gt;(pOverlapped)</code> 直接转回请求对象时，<code>Request</code> 必须是标准布局类型，<code>OVERLAPPED</code> 必须是首个非静态数据成员。</strong> 若用成员偏移恢复外层对象等其他方式，则按该方式定位 <code>Request</code>。每笔在途操作独占一个 <code>OVERLAPPED</code>，请求对象与缓冲区保持有效、地址稳定，直到完成处理结束。</li>
+</ul>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">Request</span> &#123;<br>    OVERLAPPED overlapped&#123;&#125;;  <span class="hljs-comment">// Windows 跟踪这笔 I/O 使用的状态</span><br>    <span class="hljs-type">char</span> data[<span class="hljs-number">1024</span>];          <span class="hljs-comment">// 这笔发送的实际数据</span><br>&#125;;<br><span class="hljs-built_in">static_assert</span>(std::is_standard_layout_v&lt;Request&gt;);<br><span class="hljs-built_in">static_assert</span>(<span class="hljs-built_in">offsetof</span>(Request, overlapped) == <span class="hljs-number">0</span>);<br></code></pre></td></tr></table></figure>
+
+<p>假设这个端口的发送请求都使用上面的 <code>Request</code>。<code>req-&gt;data</code> 已填好 <code>len</code> 字节，<code>len</code> 类型为 <code>ULONG</code>，且在缓冲区容量内。下面摘出提交和成功取包两端的关键调用。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-comment">// 提交方：传入数据地址和这笔操作的地址</span><br>WSABUF buf&#123;len, req-&gt;data&#125;;<br><span class="hljs-type">int</span> rc = <span class="hljs-built_in">WSASend</span>(socketFd, &amp;buf, <span class="hljs-number">1</span>, <span class="hljs-literal">nullptr</span>, <span class="hljs-number">0</span>, &amp;req-&gt;overlapped, <span class="hljs-literal">nullptr</span>);<br><br><span class="hljs-comment">// 工作线程：取回操作地址，找到原来的请求和数据</span><br>DWORD bytes = <span class="hljs-number">0</span>;<br>ULONG_PTR key = <span class="hljs-number">0</span>;<br>OVERLAPPED* pOverlapped = <span class="hljs-literal">nullptr</span>;<br>BOOL ok = <span class="hljs-built_in">GetQueuedCompletionStatus</span>(port, &amp;bytes, &amp;key, &amp;pOverlapped, INFINITE);<br><span class="hljs-keyword">if</span> (ok &amp;&amp; pOverlapped) &#123;<br>    <span class="hljs-keyword">auto</span>* req = <span class="hljs-built_in">reinterpret_cast</span>&lt;Request*&gt;(pOverlapped);<br>    <span class="hljs-comment">// req-&gt;data 是原发送缓冲区，bytes 是本次实际发送的字节数。</span><br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>提交端若收到 <code>SOCKET_ERROR</code>，立即检查 <code>WSAGetLastError()</code>。<code>WSA_IO_PENDING</code> 表示提交成功，其他错误表示提交失败。取包端若收到 <code>FALSE</code>，立即用 <code>GetLastError()</code> 取错误码。此时 <code>pOverlapped</code> 非空表示已取到一笔失败的 I&#x2F;O，仍可找到对应请求。为空表示这次没有取到包，例如等待超时。</p>
+<hr>
+<h3 id="应用场景"><a href="#应用场景" class="headerlink" title="应用场景"></a>应用场景</h3><ul>
+<li><strong>TCP 建连</strong>：服务端用 <code>AcceptEx()</code> 接受新连接，客户端用 <code>ConnectEx()</code> 发起连接。</li>
+<li><strong>TCP 收发</strong>：<code>WSARecv()</code> 和 <code>WSASend()</code> 在已连接的 socket 上接收或发送字节流。</li>
+<li><strong>UDP 收发</strong>：<code>WSARecvFrom()</code> 接收数据报并取得来源地址，<code>WSASendTo()</code> 向指定地址发数据报。</li>
+<li><strong>文件读写</strong>：<code>ReadFile()</code> 和 <code>WriteFile()</code> 从本次请求指定的文件偏移开始读取或写入数据。</li>
+<li><strong>设备控制</strong>：<code>DeviceIoControl()</code> 向驱动提交控制请求，例如查询磁盘容量。</li>
+</ul>
+<p><strong>通用流程</strong></p>
+<ul>
+<li><p><strong>关联句柄。</strong> 用 <code>FILE_FLAG_OVERLAPPED</code> 打开文件或设备，创建 socket 时可用 <code>WSASocketW</code> 指定 <code>WSA_FLAG_OVERLAPPED</code>。调用 <code>CreateIoCompletionPort</code> 把句柄关联到目标完成端口，每个句柄只需关联一次。</p>
+</li>
+<li><p><strong>提交请求。</strong> 每笔 I&#x2F;O 使用独立的 <code>OVERLAPPED</code>。涉及数据收发时，通常用一个 <code>Request</code> 同时保存 <code>ov</code> 和缓冲区。例如调用 <code>ReadFile</code> 时，分别传入 <code>req.data</code> 和 <code>&amp;req.ov</code>，前者指定数据写到哪里，后者标识这笔读取。</p>
+</li>
+<li><p><strong>处理完成结果。</strong> 工作线程调用 <code>GetQueuedCompletionStatus</code>，取回实际传输字节数 <code>bytes</code>、句柄标识 <code>key</code> 和原来的 <code>OVERLAPPED*</code>。读取成功时，系统已将数据写入提交时指定的缓冲区，工作线程用该指针找回 <code>Request</code>，即可处理 <code>data</code> 的前 <code>bytes</code> 个字节。</p>
+</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/IOCP/" class="print-no-link">#IOCP</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>IOCP</div>
+      <div>http://example.com/2026/12/02/IOCP/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>天目中云</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月2日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/11/29/%E7%BD%91%E5%8D%A1%E5%92%8C%E9%A9%B1%E5%8A%A8%E7%A8%8B%E5%BA%8F/" title="网卡和驱动程序">
+                        <span class="hidden-mobile">网卡和驱动程序</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+  
+  
+    <article id="comments" lazyload>
+      
+  <div id="valine"></div>
+  <script type="text/javascript">
+    Fluid.utils.loadComments('#valine', function() {
+      Fluid.utils.createScript('https://lib.baomitu.com/valine/1.5.1/Valine.min.js', function() {
+        var options = Object.assign(
+          {"appId":"NhgfDy2CEByjwxuxPM1Le2t6-MdYXbMMI","appKey":"nvGMdqKfKbpkVnojLSbwmasv","path":"window.location.pathname","placeholder":null,"avatar":"retro","meta":["nick","mail","link"],"requiredFields":[],"pageSize":10,"lang":"zh-CN","highlight":false,"recordIP":false,"serverURLs":"","emojiCDN":null,"emojiMaps":null,"enableQQ":false},
+          {
+            el: "#valine",
+            path: window.location.pathname
+          }
+        )
+        new Valine(options);
+        Fluid.utils.waitElementVisible('#valine .vcontent', () => {
+          var imgSelector = '#valine .vcontent img:not(.vemoji)';
+          Fluid.plugins.imageCaption(imgSelector);
+          Fluid.plugins.fancyBox(imgSelector);
+        })
+      });
+    });
+  </script>
+  <noscript>Please enable JavaScript to view the comments</noscript>
+
+
+    </article>
+  
+
+
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+
+  
+
+</div>
+
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/leancloud.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
